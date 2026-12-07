@@ -11,53 +11,46 @@ struct ModeEntry {
     icon: string,
 }
 
-// Selector de monitor con su menú.
+// Nombre del monitor en la tarjeta. Al pulsarlo se abre el menú para elegir pantalla.
 component MonitorSelector inherits Rectangle {
     property <MonitorItem> current: App.monitors[App.selected];
     horizontal-stretch: 0;
-    border-radius: 12px;
-    background: ta.has-hover ? Theme.o750 : Theme.o800;
-    border-width: 1px;
-    border-color: ta.has-hover ? Theme.hover-border : Theme.border-soft;
+    // Velo al pasar el ratón / pulsar. Sobresale un poco para que el texto
+    // quede alineado con la resolución de abajo.
+    Rectangle {
+        x: -8px;
+        y: -4px;
+        width: parent.width + 16px;
+        height: parent.height + 8px;
+        border-radius: 8px;
+        background: ta.pressed ? Theme.press : ta.has-hover ? Theme.hover : transparent;
+        animate background { duration: 120ms; }
+    }
     HorizontalLayout {
-        padding-left: 14px;
-        padding-right: 14px;
-        padding-top: 8px;
-        padding-bottom: 8px;
-        spacing: 10px;
-        Rectangle {
-            y: (parent.height - 8px) / 2;
-            width: 8px;
-            height: 8px;
-            border-radius: 4px;
-            background: Theme.e450;
-        }
+        spacing: 8px;
         Text {
             text: App.sync-monitors ? T.tr("rs_todas_pantallas") : root.current.name;
-            font-size: 13px;
-            font-weight: 600;
+            font-size: 16px;
+            font-weight: 700;
             color: Theme.s200;
+            overflow: elide;
             vertical-alignment: center;
         }
         VerticalLayout {
             alignment: center;
             Badge {
-                text: App.sync-monitors ? T.tr1("rs_n_pantallas", "" + App.monitors.length) : root.current.width + "×" + root.current.height;
-                mono: true;
+                text: App.supports-gamma ? T.tr("activo") : T.tr("sin_gamma");
+                ink: App.supports-gamma ? Theme.e400 : Theme.amber300;
+                fill: App.supports-gamma ? Theme.e500.with-alpha(0.10) : Theme.amber300.with-alpha(0.10);
+                line: App.supports-gamma ? Theme.e500.with-alpha(0.20) : Theme.amber300.with-alpha(0.20);
             }
         }
         Icon {
             y: (parent.height - self.height) / 2;
             commands: Icons.expand-more;
             size: 16px;
-            tint: Theme.s400;
+            tint: ta.has-hover ? Theme.s200 : Theme.s400;
         }
-    }
-    // Velo al pasar el ratón / pulsar (como el efecto de Compose en la versión Kotlin).
-    Rectangle {
-        border-radius: root.border-radius;
-        background: ta.pressed ? Theme.press : ta.has-hover ? Theme.hover : transparent;
-        animate background { duration: 120ms; }
     }
     ta := TouchArea {
         mouse-cursor: pointer;
@@ -65,7 +58,7 @@ component MonitorSelector inherits Rectangle {
     }
     menu := PopupWindow {
         x: 0;
-        y: root.height + 4px;
+        y: root.height + 8px;
         width: 300px;
         Rectangle {
             background: Theme.menu;
@@ -519,16 +512,6 @@ export component ScreenPage inherits VerticalLayout {
             }
         }
 
-        // Selector de monitor y estado del motor.
-        HorizontalLayout {
-            MonitorSelector { }
-            Rectangle { horizontal-stretch: 1; }
-            VerticalLayout {
-                alignment: center;
-                StatusPill { text: App.engine; }
-            }
-        }
-
         // Tarjeta 1: monitor y perfiles.
         CareCard {
             pad: 16px;
@@ -543,30 +526,16 @@ export component ScreenPage inherits VerticalLayout {
                 VerticalLayout {
                     horizontal-stretch: 1;
                     alignment: center;
+                    // Separa la resolución del velo que aparece sobre el nombre.
+                    spacing: 7px;
+                    // Nombre, estado y menú para cambiar de monitor.
                     HorizontalLayout {
-                        spacing: 8px;
                         alignment: start;
-                        Text {
-                            text: App.sync-monitors ? T.tr("rs_todas_pantallas") : root.current.name;
-                            font-size: 16px;
-                            font-weight: 700;
-                            color: Theme.s200;
-                            overflow: elide;
-                            vertical-alignment: center;
-                        }
-                        VerticalLayout {
-                            alignment: center;
-                            Badge {
-                                text: App.supports-gamma ? T.tr("activo") : T.tr("sin_gamma");
-                                ink: App.supports-gamma ? Theme.e400 : Theme.amber300;
-                                fill: App.supports-gamma ? Theme.e500.with-alpha(0.10) : Theme.amber300.with-alpha(0.10);
-                                line: App.supports-gamma ? Theme.e500.with-alpha(0.20) : Theme.amber300.with-alpha(0.20);
-                            }
-                        }
+                        MonitorSelector { }
                     }
                     Text {
                         text: (App.sync-monitors ? T.tr1("rs_n_pantallas", "" + App.monitors.length) : root.current.width + " × " + root.current.height)
-                            + (App.supports-gamma ? T.tr("gamma_por_software") : T.tr("sin_gamma_2"));
+                            + "  •  " + App.engine;
                         font-size: 12px;
                         color: Theme.s400;
                     }

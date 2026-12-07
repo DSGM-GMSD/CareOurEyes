@@ -514,7 +514,7 @@ fn linux_home_position(size: slint::PhysicalSize, scale: f32) -> Option<slint::P
     let (x, y, width, height) = crate::platform::linux::desk::work_rect()?;
     // Antes de crear la ventana su tamaño aún es 0: se usa el de diseño.
     let (w, h) = if size.width == 0 {
-        ((980.0 * scale) as i32, (700.0 * scale) as i32)
+        ((980.0 * scale) as i32, (625.0 * scale) as i32)
     } else {
         (size.width as i32, size.height as i32)
     };
@@ -530,7 +530,7 @@ fn show_window() {
     #[cfg(target_os = "macos")]
     if !with(|s| s.placed) {
         if let Some((x, y, w, h)) = crate::platform::macos::desk::work_rect() {
-            let pos = slint::LogicalPosition::new((x + w - 980.0 - 8.0) as f32, (y + h - 700.0 - 8.0) as f32);
+            let pos = slint::LogicalPosition::new((x + w - 980.0 - 8.0) as f32, (y + h - 625.0 - 8.0) as f32);
             app.window().set_position(pos);
         }
     }
