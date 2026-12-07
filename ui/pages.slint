@@ -234,9 +234,15 @@ export component AboutPage inherits VerticalLayout {
         }
         HorizontalLayout {
             alignment: center;
+            spacing: 10px;
             CareButton {
                 text: T.tr("codigo_fuente_en_github");
                 clicked => { App.open-repo(); }
+            }
+            CareButton {
+                text: T.tr("donar_en_kofi");
+                icon: Icons.favorite;
+                clicked => { App.open-donate(); }
             }
         }
     }

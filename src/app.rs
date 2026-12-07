@@ -1372,6 +1372,7 @@ fn connect_options(app: &AppWindow) {
     });
     g.on_open_issues(|| platform::open_url(net::ISSUES_URL));
     g.on_open_repo(|| platform::open_url(net::REPO_URL));
+    g.on_open_donate(|| platform::open_url(net::DONATE_URL));
     g.on_open_config_folder(|| platform::open_folder(&crate::config::config_dir()));
 }
 

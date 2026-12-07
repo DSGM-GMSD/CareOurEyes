@@ -5,6 +5,7 @@ use std::time::Duration;
 
 pub const REPO_URL: &str = "https://github.com/DSGM-GMSD/CareOurEyes";
 pub const ISSUES_URL: &str = "https://github.com/DSGM-GMSD/CareOurEyes/issues";
+pub const DONATE_URL: &str = "https://ko-fi.com/dantesgonzalez";
 /// Lista de releases (incluye pre-releases; `/releases/latest` da 404 si solo hay de esos).
 const RELEASES_API: &str = "https://api.github.com/repos/DSGM-GMSD/CareOurEyes/releases?per_page=20";
 
