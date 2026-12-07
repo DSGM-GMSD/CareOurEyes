@@ -53,7 +53,7 @@ GitHub, que prueba que el archivo se compiló desde esa etiqueta con el workflow
 `release.yml` de este repositorio. Con [GitHub CLI](https://cli.github.com/):
 
 ```bash
-gh attestation verify CareOurEyes-2.0.0-beta.3-setup.exe -R DSGM-GMSD/CareOurEyes
+gh attestation verify CareOurEyes-2.0.0-beta.4-setup.exe -R DSGM-GMSD/CareOurEyes
 ```
 
 ---
@@ -203,11 +203,11 @@ cuando se sube una etiqueta `v*`: comprueba que coincide con la versión de
 3. Crea la etiqueta anotada sobre ese commit y súbela:
 
    ```bash
-   git tag -a v2.0.0-beta.4 -m "CareOurEyes v2.0.0-beta.4"
-   git push origin v2.0.0-beta.4
+   git tag -a v2.0.0-beta.5 -m "CareOurEyes v2.0.0-beta.5"
+   git push origin v2.0.0-beta.5
    ```
 
-Una versión con guion (`-beta.4`, `-rc.1`) se publica como pre-release.
+Una versión con guion (`-beta.5`, `-rc.1`) se publica como pre-release.
 
 Configuración del usuario: `%APPDATA%\CareOurEyes\config.json`.
 
