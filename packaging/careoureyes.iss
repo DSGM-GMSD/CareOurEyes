@@ -70,3 +70,12 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\CareOurEyes.exe"; Description: "{cm:LaunchProgram,CareOurEyes}"; Flags: nowait postinstall skipifsilent
+; Actualización desde la propia app (instalación silenciosa con /UPDATE=1):
+; al terminar, vuelve a abrirla.
+Filename: "{app}\CareOurEyes.exe"; Flags: nowait; Check: IsAppUpdate
+
+[Code]
+function IsAppUpdate: Boolean;
+begin
+  Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;

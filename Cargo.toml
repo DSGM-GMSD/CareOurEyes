@@ -1,6 +1,6 @@
 [package]
 name = "careoureyes"
-version = "2.0.0-beta.4"
+version = "2.0.0-beta.5"
 edition = "2021"
 description = "CareOurEyes: software brightness, color temperature and eye-care profiles"
 license = "GPL-3.0-only"
@@ -29,6 +29,8 @@ serde_json = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 sys-locale = "0.3"
 ureq = { version = "2", default-features = false, features = ["tls"] }
+# Comprobar la descarga de una actualización contra SHA256SUMS.
+sha2 = "0.10"
 
 # Paquete .deb (cargo deb). Las dependencias del sistema se calculan solas.
 [package.metadata.deb]

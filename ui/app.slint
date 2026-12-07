@@ -170,7 +170,8 @@ component NavItem inherits Rectangle {
     }
 }
 
-// Aviso de versión nueva, encima de «Confort visual». Al pulsarlo abre la descarga.
+// Aviso de versión nueva, encima de «Confort visual». Al pulsarlo se actualiza
+// (o abre la página de la release donde no se puede actualizar sola).
 component UpdateCard inherits Rectangle {
     vertical-stretch: 0;
     border-radius: 12px;
@@ -207,9 +208,9 @@ component UpdateCard inherits Rectangle {
                 overflow: elide;
             }
             Text {
-                text: "v" + App.update-version;
+                text: App.updating ? T.tr1("descargando_pct", App.update-progress) : "v" + App.update-version;
                 font-size: 11px;
-                font-family: Theme.mono;
+                font-family: App.updating ? "Inter" : Theme.mono;
                 font-weight: 500;
                 color: Theme.e450;
                 overflow: elide;

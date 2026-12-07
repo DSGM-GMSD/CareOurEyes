@@ -53,7 +53,7 @@ GitHub, que prueba que el archivo se compiló desde esa etiqueta con el workflow
 `release.yml` de este repositorio. Con [GitHub CLI](https://cli.github.com/):
 
 ```bash
-gh attestation verify CareOurEyes-2.0.0-beta.4-setup.exe -R DSGM-GMSD/CareOurEyes
+gh attestation verify CareOurEyes-2.0.0-beta.5-setup.exe -R DSGM-GMSD/CareOurEyes
 ```
 
 ---
@@ -91,9 +91,12 @@ suaves** en lugar de saltos. Al cerrar, devuelve la pantalla a como la encontró
 - Bandeja del sistema con menú propio (mostrar, pausar o reanudar el filtro, salir),
   arrancar con Windows y restaurar las pantallas al salir.
 - **Aviso de actualizaciones** opcional (consulta GitHub; no descarga nada sola).
+  En Windows, al pulsar «Actualizar» descarga la versión nueva (el instalador o el
+  portable, según cómo la uses), comprueba su SHA-256 con el `SHA256SUMS` de la
+  release y se instala y vuelve a abrir sola. En Linux y macOS abre la release.
 - **Sin telemetría**: solo se conecta a internet si activas el aviso de
-  actualizaciones o pulsas «Detectar mi ubicación». Los errores se guardan solo en
-  tu equipo (`error.log`).
+  actualizaciones, pulsas «Buscar ahora», «Actualizar» o «Detectar mi ubicación».
+  Los errores se guardan solo en tu equipo (`error.log`).
 - **Idiomas**: español, English, 简体中文, 繁體中文, Deutsch, Nederlands, Italiano,
   Türkçe, Français y 日本語. Sigue el idioma del sistema o se elige en Opciones.
 - Tema oscuro, claro o el del sistema (el predeterminado), con 7 colores de acento.
@@ -203,11 +206,11 @@ cuando se sube una etiqueta `v*`: comprueba que coincide con la versión de
 3. Crea la etiqueta anotada sobre ese commit y súbela:
 
    ```bash
-   git tag -a v2.0.0-beta.5 -m "CareOurEyes v2.0.0-beta.5"
-   git push origin v2.0.0-beta.5
+   git tag -a v2.0.0-beta.6 -m "CareOurEyes v2.0.0-beta.6"
+   git push origin v2.0.0-beta.6
    ```
 
-Una versión con guion (`-beta.5`, `-rc.1`) se publica como pre-release.
+Una versión con guion (`-beta.6`, `-rc.1`) se publica como pre-release.
 
 Configuración del usuario: `%APPDATA%\CareOurEyes\config.json`.
 

@@ -45,6 +45,13 @@ struct State {
     update_url: Option<String>,
     /// Versión nueva encontrada (sin la «v»), para el aviso de la barra lateral.
     update_version: String,
+    /// Archivos de la release nueva: (nombre, URL de descarga).
+    update_assets: Vec<(String, String)>,
+    /// Descargando la actualización (y su avance, 0..=100).
+    updating: bool,
+    update_progress: i32,
+    /// Si la actualización automática falló, el botón vuelve a abrir la página.
+    update_failed: bool,
     checking: bool,
     lookup: i32,
     has_tray: bool,
@@ -435,6 +442,9 @@ fn push() {
         g.set_update_text(s.update_text.as_str().into());
         g.set_update_available(s.update_url.is_some());
         g.set_update_version(s.update_version.as_str().into());
+        g.set_updating(s.updating);
+        g.set_update_progress(s.update_progress);
+        g.set_self_update(!s.update_failed && crate::update::plan(&s.update_version, &s.update_assets).is_some());
         g.set_checking(s.checking);
         g.set_autostart(c.start_with_windows);
         g.set_smooth(c.smooth_changes);
@@ -796,6 +806,10 @@ pub fn run(start_hidden: bool) -> Result<(), slint::PlatformError> {
         update_text: i18n::tr_args("version_instalada", &[env!("CARGO_PKG_VERSION")]),
         update_url: None,
         update_version: String::new(),
+        update_assets: Vec::new(),
+        updating: false,
+        update_progress: 0,
+        update_failed: false,
         checking: false,
         lookup: 0,
         has_tray: false,
@@ -1251,6 +1265,41 @@ fn connect_dialog(app: &AppWindow) {
     });
 }
 
+/// Descarga la actualización en segundo plano; al terminar la instala y cierra la app.
+fn start_update(plan: crate::update::Plan) {
+    with(|s| {
+        s.updating = true;
+        s.update_progress = 0;
+    });
+    push();
+    let weak = UI.with(|u| u.borrow().clone());
+    std::thread::spawn(move || {
+        let progress_ui = weak.clone();
+        let result = crate::update::download(&plan, move |pct| {
+            if let Some(w) = &progress_ui {
+                let _ = w.upgrade_in_event_loop(move |_| {
+                    with(|s| s.update_progress = pct as i32);
+                    push();
+                });
+            }
+        });
+        let Some(weak) = weak else { return };
+        let _ = weak.upgrade_in_event_loop(move |_| {
+            match result.and_then(|file| crate::update::install(&file, &plan)) {
+                Ok(()) => quit(),
+                Err(reason) => {
+                    with(|s| {
+                        s.updating = false;
+                        s.update_failed = true;
+                        s.update_text = i18n::tr_args("no_se_pudo_actualizar", &[&reason]);
+                    });
+                    push();
+                }
+            }
+        });
+    });
+}
+
 fn check_updates_now() {
     let busy = with(|s| std::mem::replace(&mut s.checking, true));
     if busy {
@@ -1269,9 +1318,11 @@ fn check_updates_now() {
                             s.update_url = None;
                             s.update_text = i18n::tr_args("tienes_la_ultima_version", &[env!("CARGO_PKG_VERSION")]);
                         }
-                        Ok(net::Update::New { version, url }) => {
+                        Ok(net::Update::New { version, url, assets }) => {
                             s.update_text = i18n::tr_args("hay_una_version_nueva", &[&version]);
                             s.update_version = version;
+                            s.update_assets = assets;
+                            s.update_failed = false;
                             s.update_url = Some(url);
                         }
                         Err(reason) => {
@@ -1371,8 +1422,20 @@ fn connect_options(app: &AppWindow) {
     });
     g.on_check_now(check_updates_now);
     g.on_download_update(|| {
-        if let Some(url) = with(|s| s.update_url.clone()) {
-            platform::open_url(&url);
+        let (busy, plan, url) = with(|s| {
+            let plan = if s.update_failed { None } else { crate::update::plan(&s.update_version, &s.update_assets) };
+            (s.updating, plan, s.update_url.clone())
+        });
+        if busy {
+            return;
+        }
+        match plan {
+            Some(plan) => start_update(plan),
+            None => {
+                if let Some(url) = url {
+                    platform::open_url(&url);
+                }
+            }
         }
     });
     g.on_open_issues(|| platform::open_url(net::ISSUES_URL));

@@ -1,5 +1,6 @@
-//! Las dos únicas conexiones de la app, ambas a petición de la persona:
-//! buscar una versión nueva en GitHub y estimar la ubicación por la IP.
+//! Las únicas conexiones de la app, todas a petición de la persona: buscar una
+//! versión nueva en GitHub, descargarla (al pulsar «Actualizar») y estimar la
+//! ubicación por la IP.
 
 use std::time::Duration;
 
@@ -14,6 +15,28 @@ fn agent() -> ureq::Agent {
         .timeout(Duration::from_secs(10))
         .user_agent(concat!("CareOurEyes/", env!("CARGO_PKG_VERSION")))
         .build()
+}
+
+/// Para descargar archivos grandes: sin límite total, solo si deja de llegar.
+pub fn download_agent() -> ureq::Agent {
+    ureq::AgentBuilder::new()
+        .timeout_connect(Duration::from_secs(15))
+        .timeout_read(Duration::from_secs(30))
+        .user_agent(concat!("CareOurEyes/", env!("CARGO_PKG_VERSION")))
+        .build()
+}
+
+/// Un archivo de texto pequeño (p. ej. `SHA256SUMS`).
+pub fn fetch_text(url: &str) -> Result<String, String> {
+    download_agent()
+        .get(url)
+        .call()
+        .map_err(|e| match e {
+            ureq::Error::Status(code, _) => crate::i18n::tr_args("github_respondio", &[&code.to_string()]),
+            e => e.kind().to_string(),
+        })?
+        .into_string()
+        .map_err(|e| e.to_string())
 }
 
 /// "v1.2.3", "1.2.3-beta" → (1, 2, 3).
@@ -79,7 +102,8 @@ pub fn newer(a: &Version, b: &Version) -> bool {
 
 pub enum Update {
     UpToDate,
-    New { version: String, url: String },
+    /// `assets`: (nombre, URL de descarga) de cada archivo de la release.
+    New { version: String, url: String, assets: Vec<(String, String)> },
 }
 
 /// Consulta la última versión publicada. Quien usa una versión estable solo
@@ -103,12 +127,20 @@ pub fn check_latest(current: &str) -> Result<Update, String> {
             let tag = r["tag_name"].as_str()?.to_string();
             let v = version(&tag)?;
             let url = r["html_url"].as_str().unwrap_or(REPO_URL).to_string();
-            Some((v, tag, url))
+            let assets = r["assets"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|a| Some((a["name"].as_str()?.to_string(), a["browser_download_url"].as_str()?.to_string())))
+                .collect::<Vec<_>>();
+            Some((v, tag, (url, assets)))
         })
         .filter(|(v, _, _)| mine.is_prerelease() || !v.is_prerelease())
         .max_by(|a, b| a.0.key().cmp(&b.0.key()));
     match best {
-        Some((v, tag, url)) if newer(&v, &mine) => Ok(Update::New { version: tag.trim_start_matches('v').to_string(), url }),
+        Some((v, tag, (url, assets))) if newer(&v, &mine) => {
+            Ok(Update::New { version: tag.trim_start_matches('v').to_string(), url, assets })
+        }
         _ => Ok(Update::UpToDate),
     }
 }

@@ -16,6 +16,7 @@ mod i18n;
 mod net;
 mod platform;
 mod schedule;
+mod update;
 
 pub mod ui {
     slint::include_modules!();
@@ -44,10 +45,18 @@ fn install_panic_log() {
 fn main() {
     install_panic_log();
 
+    // Tras actualizar el portable, la copia vieja abre esta y se cierra:
+    // hay que esperar a que suelte la instancia única.
+    #[cfg(windows)]
+    if let Some(pid) = std::env::args().find_map(|a| a.strip_prefix("--updated=").and_then(|p| p.parse::<u32>().ok())) {
+        platform::windows::shell::wait_for_exit(pid);
+    }
+
     if !platform::single_instance() {
         return; // La copia que ya corre se mostrará sola.
     }
 
+    update::cleanup();
     let autostart = std::env::args().any(|a| a == "--autostart");
     if let Err(e) = app::run(autostart) {
         panic!("No se pudo abrir la interfaz: {e}");

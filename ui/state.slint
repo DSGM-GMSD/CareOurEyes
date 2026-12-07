@@ -93,6 +93,11 @@ export global App {
     in property <bool> update-available: false;
     // Versión nueva (sin la «v») para el aviso encima de «Confort visual».
     in property <string> update-version: "";
+    // La app puede descargarse e instalarse sola (Windows); si no, se abre la página.
+    in property <bool> self-update: false;
+    // Descargando la actualización, y su avance (0–100).
+    in property <bool> updating: false;
+    in property <int> update-progress: 0;
     in property <bool> checking: false;
     in property <bool> autostart: false;
     in property <bool> smooth: true;
