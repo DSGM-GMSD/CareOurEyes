@@ -170,6 +170,58 @@ component NavItem inherits Rectangle {
     }
 }
 
+// Aviso de versión nueva, encima de «Confort visual». Al pulsarlo abre la descarga.
+component UpdateCard inherits Rectangle {
+    vertical-stretch: 0;
+    border-radius: 12px;
+    background: ta.has-hover ? Theme.e450.with-alpha(Theme.dark ? 0.22 : 0.14) : Theme.tint;
+    border-width: 1px;
+    border-color: Theme.tint-border;
+    animate background { duration: 120ms; }
+    HorizontalLayout {
+        padding: 12px;
+        spacing: 10px;
+        Rectangle {
+            y: (parent.height - self.height) / 2;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: Theme.e450.with-alpha(0.18);
+            Icon {
+                x: 6px;
+                y: 6px;
+                commands: Icons.download;
+                size: 18px;
+                tint: Theme.e450;
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Text {
+                text: T.tr("nueva_version");
+                font-size: 12px;
+                font-weight: 600;
+                color: Theme.s200;
+                overflow: elide;
+            }
+            Text {
+                text: "v" + App.update-version;
+                font-size: 11px;
+                font-family: Theme.mono;
+                font-weight: 500;
+                color: Theme.e450;
+                overflow: elide;
+            }
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { App.download-update(); }
+    }
+}
+
 // Confort visual estimado (mismo cálculo que la versión Kotlin).
 component ComfortCard inherits Rectangle {
     vertical-stretch: 0;
@@ -301,6 +353,10 @@ component Sidebar inherits Rectangle {
             }
         }
         Rectangle { vertical-stretch: 1; }
+        if App.update-available: VerticalLayout {
+            UpdateCard { }
+            Rectangle { height: 8px; }
+        }
         ComfortCard { }
     }
 }

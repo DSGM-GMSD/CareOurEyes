@@ -43,6 +43,8 @@ struct State {
     dirty: bool,
     update_text: String,
     update_url: Option<String>,
+    /// Versión nueva encontrada (sin la «v»), para el aviso de la barra lateral.
+    update_version: String,
     checking: bool,
     lookup: i32,
     has_tray: bool,
@@ -432,6 +434,7 @@ fn push() {
         g.set_check_updates(c.check_updates);
         g.set_update_text(s.update_text.as_str().into());
         g.set_update_available(s.update_url.is_some());
+        g.set_update_version(s.update_version.as_str().into());
         g.set_checking(s.checking);
         g.set_autostart(c.start_with_windows);
         g.set_smooth(c.smooth_changes);
@@ -792,6 +795,7 @@ pub fn run(start_hidden: bool) -> Result<(), slint::PlatformError> {
         dirty: false,
         update_text: i18n::tr_args("version_instalada", &[env!("CARGO_PKG_VERSION")]),
         update_url: None,
+        update_version: String::new(),
         checking: false,
         lookup: 0,
         has_tray: false,
@@ -1267,6 +1271,7 @@ fn check_updates_now() {
                         }
                         Ok(net::Update::New { version, url }) => {
                             s.update_text = i18n::tr_args("hay_una_version_nueva", &[&version]);
+                            s.update_version = version;
                             s.update_url = Some(url);
                         }
                         Err(reason) => {
